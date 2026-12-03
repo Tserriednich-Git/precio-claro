@@ -1,0 +1,14 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Precio Claro</title><style>body{margin:0;background:#f3f4ef;color:#18362e;font:17px/1.55 system-ui}main{max-width:580px;margin:8vh auto;padding:30px}h1{font: bold 3rem Georgia}label,output{display:block;margin:1em 0}input,button{font:inherit;padding:.65em;border:1px solid #82968c;border-radius:6px;box-sizing:border-box;width:100%}button{background:#184b40;color:white;cursor:pointer}output{background:white;border-left:4px solid #35876c;padding:1em;overflow-wrap:anywhere}</style><main><h1>Precio Claro</h1><p>Calcula el precio mínimo por unidad para alcanzar tu margen bruto.</p><form><label>Costo unitario (B/.)<input id="cost" type="number" min=".01" max="10000000" step=".01" value="6" required></label><label>Margen sobre la venta (%)<input id="margin" type="number" min="0" max="99.99" step=".01" value="25" required></label><button>Calcular</button></form><output aria-live="polite"></output></main><script>
+function price(cost,margin){
+  const cents=Math.round(cost*100), points=Math.round(margin*100);
+  if(!Number.isFinite(cents+points)||cents<=0||cents>1e9||points<0||points>=10000) throw Error('Revisa el costo y el margen.');
+  return Math.ceil(cents*10000/(10000-points))/100;
+}
+const form=document.querySelector('form'),result=document.querySelector('output');
+form.onsubmit=async event=>{
+  event.preventDefault();form.querySelector('button').disabled=true;
+  try{const cost=form.elements.cost.valueAsNumber;
+    const sale=price(cost,form.elements.margin.valueAsNumber);
+    result.textContent='Precio por unidad: B/. '+sale.toFixed(2)+' · Ganancia bruta: B/. '+(sale-cost).toFixed(2);}catch(error){result.textContent=error.message}finally{form.querySelector('button').disabled=false}
+};
+</script></html>
